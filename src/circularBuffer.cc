@@ -54,15 +54,15 @@ int main(int argc, char **argv)
 
   readBufferPtr = readBuffer;
 
-  for (i = 0; i < 10; i++)
+  for (i = 0; i < 5; i++)
   {
     writeBuffer[i] = i;
   } // for
 
-  circlePtr->writeData(writeBuffer,10);
+  circlePtr->writeData(writeBuffer,5);
   circlePtr->readData(&readBufferPtr,11);
 
-  for (i = 0; i < 10; i++)
+  for (i = 0; i < 5; i++)
   {
     printf("%d\n",readBuffer[i]);
   } // for
