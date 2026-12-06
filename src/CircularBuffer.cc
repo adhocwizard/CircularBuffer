@@ -24,8 +24,11 @@
 CircularBuffer::CircularBuffer(uint32_t bufferSizeInBytes)
 {
 
-  // Force an even number of bytes.
-  bufferSizeInBytes = bufferSizeInBytes % 2;
+  if ((bufferSizeInBytes % 2) != 0)
+  {
+    // Force an even number of bytes.
+    bufferSizeInBytes++;
+  } // if
 
   if (bufferSizeInBytes > MAXIMUM_BUFFER_SIZE_IN_BYTES)
   {
@@ -115,13 +118,13 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
   // Acquire the lock.
   pthread_mutex_lock(&lock);
 
-  if (bytesStored < byteCount)
+  if (availableSpace < byteCount)
   {
     // Discard some of the data.
-    byteCount = bytesStored;
+    byteCount = availableSpace;
 
     // Indicate this in the statistic.
-    bytesAdded++;
+    bytesDiscarded++;
   } // if
 
   bytesToTop = bufferSizeInBytes - byteCount;
@@ -192,13 +195,13 @@ uint32_t CircularBuffer::readData(uint8_t **bufferPtrPtr,uint32_t byteCount)
   // Acquire the lock.
   pthread_mutex_lock(&lock);
 
-  if (availableSpace < byteCount)
+  if (bytesStored < byteCount)
   {
     // Discard some of the data.
-    byteCount = availableSpace;
+    byteCount = bytesStored;
 
     // Indicate this in the statistic.
-    bytesDiscarded++;
+    bytesAdded++;
   } // if
 
   bytesToTop = bufferSizeInBytes = byteCount;

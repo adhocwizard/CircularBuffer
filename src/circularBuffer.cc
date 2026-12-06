@@ -1,20 +1,13 @@
 #include <stdio.h>
-#include <math.h>
-#include "matutil.h"
-#include "EmitterLocator.h"
 
-int spaceIsInFeet;
+#include "CircularBuffer.h"
 
-extern "C"
-{
-  extern void MAIN__(void);
-};
-
-void MAIN__(void) {}
+uint8_t readBuffer[65536];
+uint8_t writeBuffer[65536];
 
 /*************************************************************************
 
-  Name: locator
+  Name: circularBuffer
   
   Purpose: The purpose of this program is to compute the position of
   an RF emitter, in 2 space, using the time difference of arrivial (TDOA)
@@ -53,90 +46,28 @@ void MAIN__(void) {}
 *************************************************************************/
 int main(int argc, char **argv)
 {
-  char buffer[80];
-  struct vector3 v[MAX_RECEIVERS];  
-  int i, n;
-  double xe, ye;
-  double x, y;
-  double distance, theta;
-  int status;
-  EmitterLocator *locatorPtr;
-  
-  if (argc == 2)
-  {
-    spaceIsInFeet = 1;
-  } // if
-  else
-  {
-    spaceIsInFeet = 0;
-  } // else
-  
-  // Read number of receivers.
-  fgets(buffer,sizeof(buffer),stdin);
-  sscanf(buffer,"%d",&n);
-  
-  // Instantiate an emitter locator instance.
-  locatorPtr = new EmitterLocator(n);
+  uint32_t i;
+  uint8_t *readBufferPtr;
+  CircularBuffer *circlePtr;
 
-  // Zero initial estimate.
-  xe = 0;
-  ye = 0;
-      
-  // Read receiver locations and time differences.
-  for (i = 0; i < n; i++)
-  {
-    fgets(buffer,sizeof(buffer),stdin);
-    sscanf(buffer,"%lf %lf %lf\n",&v[i].x,&v[i].y,&v[i].dt);
+  circlePtr = new CircularBuffer(10);
 
-    // Accumulate for later averaging.
-    xe += v[i].x;
-    ye += v[i].y;
+  readBufferPtr = readBuffer;
+
+  for (i = 0; i < 10; i++)
+  {
+    writeBuffer[i] = i;
   } // for
-      
-  /* compute initial estimate */
-  xe /= n;
-  ye /= n;
-      
-  // Determine location of emitter.
-  status = locatorPtr->computePosition((n-1),xe,ye,v,&x,&y);
-    
-  switch (status)
+
+  circlePtr->writeData(writeBuffer,10);
+  circlePtr->readData(&readBufferPtr,10);
+
+  for (i = 0; i < 10; i++)
   {
-    case 0:
-      // Output in cartesian coordinates.
-      printf("\n[x y] = [%f %f]\n",x,y);
+    printf("%d\n",readBuffer[i]);
+  } // for
 
-      // Compute distance.
-      distance = sqrt((x*x) + (y*y));
-
-      // Fix to avoid division by zero.
-      if (x == 0)
-      {
-        x = 0.001;
-      } // if
-    
-      // Compute bearing.
-      theta = atan2(y,x) * 180 / M_PI;
-    
-      // Output in polar coordinates.
-      printf("[r theta] = [%f %f]\n",distance,theta);
-      break;
-	
-    case -1:
-      printf("singular matrix\n");
-      break;
-	
-    case -2:
-      printf("too many iterations\n");
-        break;
-	
-    default:
-      printf("status: %d\n",status);
-      break;
-  } /* case */
-
-  // Release resources.
-  delete locatorPtr;
+  delete circlePtr;
 
   return (0);
   
