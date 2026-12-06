@@ -43,7 +43,11 @@ CircularBuffer::CircularBuffer(uint32_t bufferSizeInBytes)
   writerIndex = 0;
   readerIndex = 0;
   availableSpace = bufferSizeInBytes;
-  
+ 
+  // Initial values.
+  bytesDiscarded = 0;
+  bytesAdded = 0;
+ 
   pthread_mutex_init(&lock,0);
 
 } // CircularBuffer
@@ -106,25 +110,48 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
 {
   uint32_t count;
   uint32_t bytesToTop;
+  uint32_t remainingBytes;
 
   // Acquire the lock.
   pthread_mutex_lock(&lock);
 
   if (availableSpace < byteCount)
   {
-    // Avoid buffer overflow.
+    // Discard some of the data.
     byteCount = availableSpace;
+
+    // Indicate this in the statistic.
+    bytesDiscarded++;
   } // if
+
+  bytesToTop = bufferSizeInBytes = byteCount;
 
   if (writerIndex <=  readerIndex)
   {
-    memcpy(this->bufferPtr,bufferPtr,byteCount);
+    memcpy(this->bufferPtr+writerIndex,bufferPtr,byteCount);
   } // if
   else
   {
+    if (byteCount <= bytesToTop)
+    {
+      // Everything fits, so just copy the bytes..
+      memcpy(this->bufferPtr+writerIndex,bufferPtr,byteCount);
+    } // if
+    else
+    {
+      // Compute the bytes that wrap around.
+      remainingBytes = bufferSizeInBytes - bytesToTop;
+
+      // Copy the first portion to the end of the buffer..
+      memcpy(this->bufferPtr+writerIndex,bufferPtr,bytesToTop);
+
+      // Copy the remaining portion at the beginning.
+      memcpy(this->bufferPtr,bufferPtr,remainingBytes);
+    } // else`
   } // else
 
   // Update.
+  writerIndex = (writerIndex + byteCount) % bufferSizeInBytes;
   availableSpace -= byteCount;
 
   // Release the lock.

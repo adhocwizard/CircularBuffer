@@ -44,6 +44,11 @@ class CircularBuffer
   uint32_t readerIndex;
   uint8_t *bufferPtr;
 
+  // Statistics.
+  uint32_t bytesDiscarded;
+  uint32_t bytesAdded;
+
+  // Mutual exclusion support.
   pthread_mutex_t lock;
 };
 
