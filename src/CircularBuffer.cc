@@ -101,10 +101,10 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
 {
   uint32_t count;
 
-  // Acquire the writer lock.
+  // Acquire the lock.
   pthread_mutex_lock(&lock);
 
-  // Release the writer lock.
+  // Release the lock.
   pthread_mutex_unlock(&lock);
  
   return (count);
@@ -135,10 +135,10 @@ uint32_t CircularBuffer::readData(uint8_t **bufferPtrPtr,uint32_t byteCount)
 {
   uint32_t count;
   
-  // Acquire the writer lock.
+  // Acquire the lock.
   pthread_mutex_lock(&lock);
 
-  // Release the writer lock.
+  // Release the lock.
   pthread_mutex_unlock(&lock);
  
   return (count);
