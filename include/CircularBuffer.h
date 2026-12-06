@@ -38,6 +38,8 @@ class CircularBuffer
   //_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
   // Attributes.
   //_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+  uint32_t bufferSizeInBytes;
+  uint32_t availableSpace;
   uint32_t writerIndex;
   uint32_t readerIndex;
   uint8_t *bufferPtr;

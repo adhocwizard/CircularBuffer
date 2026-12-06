@@ -32,12 +32,16 @@ CircularBuffer::CircularBuffer(uint32_t bufferSizeInBytes)
     bufferSizeInBytes = MAXIMUM_BUFFER_SIZE_IN_BYTES;
   } // if
 
+  // Save for later.
+  this->bufferSizeInBytes = bufferSizeInBytes;
+
   // Allocate storage.
   bufferPtr = new uint8_t [bufferSizeInBytes];
 
   // Set to an empty state.
-  writerIndex = bufferSizeInBytes - 1;
-  readerIndex = bufferSizeInBytes - 1;
+  writerIndex = 0;
+  readerIndex = 0;
+  availableSpace = bufferSizeInBytes;
   
   pthread_mutex_init(&lock,0);
 
@@ -103,6 +107,22 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
 
   // Acquire the lock.
   pthread_mutex_lock(&lock);
+
+  if (availableSpace < byteCount)
+  {
+    // Avoid buffer overflow.
+    byteCount = availableSpace;
+  } // if
+
+  if (writerIndex <=  readerIndex)
+  {
+  } // if
+  else
+  {
+  } // else
+
+  // Update.
+  availableSpace -= byteCount;
 
   // Release the lock.
   pthread_mutex_unlock(&lock);
