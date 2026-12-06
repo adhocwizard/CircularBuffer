@@ -154,8 +154,8 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
   } // else
 
   // Update.
-  readerIndex = (readerIndex + byteCount) % bufferSizeInBytes;
-  availableSpace += byteCount;
+  writerIndex = (writerIndex + byteCount) % bufferSizeInBytes;
+  availableSpace -= byteCount;
   bytesStored += byteCount;
 
   // Release the lock.
@@ -209,14 +209,14 @@ uint32_t CircularBuffer::readData(uint8_t **bufferPtrPtr,uint32_t byteCount)
   if (readerIndex < writerIndex)
   {
     // There is no wraparound, so just copy the bytes.
-    memcpy(&bufferPtr,this->bufferPtr+readerIndex,byteCount);
+    memcpy(*bufferPtrPtr,this->bufferPtr+readerIndex,byteCount);
   } // if
   else
   {
     if (byteCount <= bytesToTop)
     {
       // Everything fits, so just copy the bytes.
-      memcpy(&bufferPtr,this->bufferPtr+readerIndex,byteCount);
+      memcpy(*bufferPtrPtr,this->bufferPtr+readerIndex,byteCount);
     } // if
     else
     {
@@ -224,10 +224,10 @@ uint32_t CircularBuffer::readData(uint8_t **bufferPtrPtr,uint32_t byteCount)
       remainingBytes = bufferSizeInBytes - bytesToTop;
 
       // Copy the first portion to the end of the buffer..
-      memcpy(this->bufferPtr+writerIndex,bufferPtr,bytesToTop);
+      memcpy(*bufferPtrPtr+writerIndex,this->bufferPtr,bytesToTop);
 
       // Copy the remaining portion at the beginning.
-      memcpy(this->bufferPtr,bufferPtr,remainingBytes);
+      memcpy(*bufferPtrPtr,this->bufferPtr,remainingBytes);
     } // else`
   } // else
 

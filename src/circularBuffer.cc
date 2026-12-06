@@ -60,7 +60,7 @@ int main(int argc, char **argv)
   } // for
 
   circlePtr->writeData(writeBuffer,10);
-  circlePtr->readData(&readBufferPtr,10);
+  circlePtr->readData(&readBufferPtr,11);
 
   for (i = 0; i < 10; i++)
   {
