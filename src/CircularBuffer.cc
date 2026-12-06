@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 
 #include "CircularBuffer.h"
 
@@ -104,6 +105,7 @@ CircularBuffer::~CircularBuffer(void)
 uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
 {
   uint32_t count;
+  uint32_t bytesToTop;
 
   // Acquire the lock.
   pthread_mutex_lock(&lock);
@@ -116,6 +118,7 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
 
   if (writerIndex <=  readerIndex)
   {
+    memcpy(this->bufferPtr,bufferPtr,byteCount);
   } // if
   else
   {
