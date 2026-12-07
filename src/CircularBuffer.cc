@@ -120,11 +120,11 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
 
   if (availableSpace < byteCount)
   {
-    // Discard some of the data.
-    byteCount = availableSpace;
-
     // Indicate this in the statistic.
     bytesDiscarded += (byteCount - availableSpace);
+
+    // Discard some of the data.
+    byteCount = availableSpace;
   } // if
 
   bytesToTop = bufferSizeInBytes - byteCount;
@@ -195,16 +195,19 @@ uint32_t CircularBuffer::readData(uint8_t **bufferPtrPtr,uint32_t byteCount)
   // Acquire the lock.
   pthread_mutex_lock(&lock);
 
+  // Clear.
+  bytesAdded = 0;
+
   if (bytesStored < byteCount)
   {
-    // Discard some of the data.
-    byteCount = bytesStored;
+    // Indicate this in the statistic.
+    bytesAdded += (byteCount - bytesStored);
 
     // This is needed for error handling.
     bytesToAdd = byteCount - bytesStored;
 
-    // Indicate this in the statistic.
-    bytesAdded += (byteCount - bytesStored);
+    // Discard some of the data.
+    byteCount = bytesStored;
   } // if
 
   bytesToTop = bufferSizeInBytes = byteCount;
@@ -234,10 +237,21 @@ uint32_t CircularBuffer::readData(uint8_t **bufferPtrPtr,uint32_t byteCount)
     } // else`
   } // else
 
+  if (bytesToAdd > 0)
+  {
+    // Fill with something sane.
+    memset((void *)(*bufferPtrPtr+byteCount),64,bytesToAdd);
+  } // if
+
+  // Update.
+  readerIndex = (readerIndex + byteCount) % bufferSizeInBytes;
+  availableSpace += byteCount;
+  bytesStored -= byteCount;
+
   // Release the lock.
   pthread_mutex_unlock(&lock);
  
-  return (count);
+  return (byteCount + bytesAdded);
   
 } // readData
 
