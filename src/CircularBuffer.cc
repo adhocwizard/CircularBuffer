@@ -172,20 +172,27 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
   Purpose: The purpose of this function is to tranafer the number of
   specified bytes from the circular buffer.
     
-  Calling Sequence: count = readData(bufferPtrPtr,byteCount)
+  Calling Sequence: count = readData(bufferPtrPtr,byteCount,fillByte)
   
   Inputs:
 
     bufferPtrPtr - A pointer to a pointer to the input buffer.
     
     byteCount - The number of bytes to read.
+
+    fillByte - The value to fill the remainender of the supplied caller
+    buffer, if the byteCount is greater than the bytes written into the
+    circular buffer.
       
   Outputs:
 
     count - The number of bytes read.
   
 *************************************************************************/
-uint32_t CircularBuffer::readData(uint8_t **bufferPtrPtr,uint32_t byteCount)
+uint32_t CircularBuffer::readData(
+  uint8_t **bufferPtrPtr,
+  uint32_t byteCount,
+  uint8_t fillByte)
 {
   uint32_t count;
   uint32_t bytesToTop;
@@ -210,7 +217,7 @@ uint32_t CircularBuffer::readData(uint8_t **bufferPtrPtr,uint32_t byteCount)
     byteCount = bytesStored;
   } // if
 
-  bytesToTop = bufferSizeInBytes = byteCount;
+  bytesToTop = bufferSizeInBytes - byteCount;
 
   if (readerIndex < writerIndex)
   {
@@ -240,7 +247,7 @@ uint32_t CircularBuffer::readData(uint8_t **bufferPtrPtr,uint32_t byteCount)
   if (bytesToAdd > 0)
   {
     // Fill with something sane.
-    memset((void *)(*bufferPtrPtr+byteCount),64,bytesToAdd);
+    memset((void *)(*bufferPtrPtr+byteCount),fillByte,bytesToAdd);
   } // if
 
   // Update.

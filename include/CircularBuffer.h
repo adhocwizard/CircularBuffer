@@ -27,7 +27,8 @@ class CircularBuffer
   ~CircularBuffer(void);
 
   uint32_t writeData(uint8_t *bufferPtr,uint32_t byteCount);
-  uint32_t readData(uint8_t **bufferPtrPtr,uint32_t byteCount);
+  uint32_t readData(uint8_t **bufferPtrPtr,uint32_t byteCount,
+                    uint8_t fillByte);
 
   private:
 
