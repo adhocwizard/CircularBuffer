@@ -203,7 +203,7 @@ uint32_t CircularBuffer::readData(
   pthread_mutex_lock(&lock);
 
   // Clear.
-  bytesAdded = 0;
+  bytesToAdd = 0;
 
   if (bytesStored < byteCount)
   {
