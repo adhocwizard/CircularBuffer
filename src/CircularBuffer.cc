@@ -127,7 +127,8 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
     byteCount = availableSpace;
   } // if
 
-  bytesToTop = bufferSizeInBytes - byteCount;
+  // Compute the amount of space before wraparound.
+  bytesToTop = bufferSizeInBytes - readerIndex;
 
   if (writerIndex <=  readerIndex)
   {

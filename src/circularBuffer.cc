@@ -38,8 +38,8 @@ int main(int argc, char **argv)
     writeBuffer[i] = i;
   } // for
 
-  circlePtr->writeData(writeBuffer,5);
-  circlePtr->readData(&readBufferPtr,5,64);
+//  circlePtr->writeData(writeBuffer,5);
+//  circlePtr->readData(&readBufferPtr,5,64);
 
   while (true)
   {
