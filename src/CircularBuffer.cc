@@ -161,7 +161,7 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
   // Release the lock.
   pthread_mutex_unlock(&lock);
  
-  return (bytesStored);
+  return (byteCount);
   
 } // writeData
 
@@ -194,7 +194,6 @@ uint32_t CircularBuffer::readData(
   uint32_t byteCount,
   uint8_t fillByte)
 {
-  uint32_t count;
   uint32_t bytesToTop;
   uint32_t remainingBytes;
   uint32_t bytesToAdd;
