@@ -169,7 +169,7 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
 
   Name: readData
   
-  Purpose: The purpose of this function is to tranafer the number of
+  Purpose: The purpose of this function is to read the number of
   specified bytes from the circular buffer.
     
   Calling Sequence: count = readData(bufferPtrPtr,byteCount,fillByte)
