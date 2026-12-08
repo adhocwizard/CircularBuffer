@@ -127,32 +127,31 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
     byteCount = availableSpace;
   } // if
 
+  // Default to no wraparound.
+  remainingBytes = 0;
+
   // Compute the amount of space before wraparound.
-  bytesToTop = bufferSizeInBytes - readerIndex;
+  bytesToTop = bufferSizeInBytes - writerIndex;
 
-  if (writerIndex <=  readerIndex)
+  if (byteCount > bytesToTop)
   {
-    memcpy(this->bufferPtr+writerIndex,bufferPtr,byteCount);
+    // Compute the bytes that wrap around.
+    remainingBytes = byteCount - bytesToTop;
   } // if
-  else
-  {
-    if (byteCount <= bytesToTop)
-    {
-      // Everything fits, so just copy the bytes.
-      memcpy(this->bufferPtr+writerIndex,bufferPtr,byteCount);
-    } // if
-    else
-    {
-      // Compute the bytes that wrap around.
-      remainingBytes = bufferSizeInBytes - bytesToTop;
 
-      // Copy the first portion to the end of the buffer..
-      memcpy(&bufferPtr,this->bufferPtr+readerIndex,bytesToTop);
+  if (remainingBytes == 0)
+   {
+     // Everything fits, so just copy the bytes.
+     memcpy(this->bufferPtr+writerIndex,bufferPtr,byteCount);
+   } // if
+   else
+   {
+     // Copy the first portion to the end of the buffer..
+     memcpy(this->bufferPtr+writerIndex,bufferPtr,bytesToTop);
 
-      // Copy the remaining portion at the beginning.
-      memcpy(&bufferPtr,this->bufferPtr,remainingBytes);
-    } // else`
-  } // else
+     // Copy the remaining portion at the beginning.
+     memcpy(this->bufferPtr,bufferPtr+writerIndex,remainingBytes);
+   } // else`
 
   // Update.
   writerIndex = (writerIndex + byteCount) % bufferSizeInBytes;
@@ -217,7 +216,7 @@ uint32_t CircularBuffer::readData(
     byteCount = bytesStored;
   } // if
 
-  bytesToTop = bufferSizeInBytes - byteCount;
+  bytesToTop = bufferSizeInBytes - readerIndex;
 
   if (readerIndex < writerIndex)
   {
