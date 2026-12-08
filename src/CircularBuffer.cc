@@ -256,7 +256,7 @@ uint32_t CircularBuffer::readData(
   // Release the lock.
   pthread_mutex_unlock(&lock);
  
-  return (byteCount + bytesAdded);
+  return (byteCount + bytesToAdd);
   
 } // readData
 
