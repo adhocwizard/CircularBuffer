@@ -140,18 +140,18 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
   } // if
 
   if (remainingBytes == 0)
-   {
-     // Everything fits, so just copy the bytes.
-     memcpy(this->bufferPtr+writerIndex,bufferPtr,byteCount);
-   } // if
-   else
-   {
-     // Copy the first portion to the end of the buffer..
-     memcpy(this->bufferPtr+writerIndex,bufferPtr,bytesToTop);
+  {
+    // Everything fits, so just copy the bytes.
+    memcpy(this->bufferPtr+writerIndex,bufferPtr,byteCount);
+  } // if
+  else
+  {
+    // Copy the first portion to the end of the buffer..
+    memcpy(this->bufferPtr+writerIndex,bufferPtr,bytesToTop);
 
-     // Copy the remaining portion at the beginning.
-     memcpy(this->bufferPtr,bufferPtr+writerIndex,remainingBytes);
-   } // else`
+    // Copy the remaining portion at the beginning.
+    memcpy(this->bufferPtr,bufferPtr+writerIndex,remainingBytes);
+  } // else`
 
   // Update.
   writerIndex = (writerIndex + byteCount) % bufferSizeInBytes;
@@ -204,6 +204,9 @@ uint32_t CircularBuffer::readData(
   // Clear.
   bytesToAdd = 0;
 
+  // Default to no wraparound.
+  remainingBytes = 0;
+
   if (bytesStored < byteCount)
   {
     // Indicate this in the statistic.
@@ -216,32 +219,28 @@ uint32_t CircularBuffer::readData(
     byteCount = bytesStored;
   } // if
 
+  // Compute the amount of space before wraparound.
   bytesToTop = bufferSizeInBytes - readerIndex;
 
-  if (readerIndex < writerIndex)
+  if (byteCount > bytesToTop)
   {
-    // There is no wraparound, so just copy the bytes.
+    // Compute the bytes that wrap around.
+    remainingBytes = byteCount - bytesToTop;
+  } // if
+
+  if (remainingBytes == 0)
+  {
+    // Everything fits, so just copy the bytes.
     memcpy(*bufferPtrPtr,this->bufferPtr+readerIndex,byteCount);
   } // if
   else
   {
-    if (byteCount <= bytesToTop)
-    {
-      // Everything fits, so just copy the bytes.
-      memcpy(*bufferPtrPtr,this->bufferPtr+readerIndex,byteCount);
-    } // if
-    else
-    {
-      // Compute the bytes that wrap around.
-      remainingBytes = bufferSizeInBytes - bytesToTop;
+    // Copy the first portion to the end of the buffer..
+    memcpy(*bufferPtrPtr,this->bufferPtr+readerIndex,bytesToTop);
 
-      // Copy the first portion to the end of the buffer..
-      memcpy(*bufferPtrPtr+writerIndex,this->bufferPtr,bytesToTop);
-
-      // Copy the remaining portion at the beginning.
-      memcpy(*bufferPtrPtr,this->bufferPtr,remainingBytes);
-    } // else`
-  } // else
+    // Copy the remaining portion at the beginning.
+    memcpy(*bufferPtrPtr+readerIndex,this->bufferPtr,remainingBytes);
+  } // else`
 
   if (bytesToAdd > 0)
   {
