@@ -31,6 +31,8 @@ class CircularBuffer
   uint32_t readData(uint8_t **bufferPtrPtr,uint32_t byteCount,
                     uint8_t fillByte);
 
+  void displayInternalInformation(char **displayBufferPtrPtr);
+
   private:
 
   //_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/

@@ -260,3 +260,59 @@ uint32_t CircularBuffer::readData(
   
 } // readData
 
+/**************************************************************************
+
+  Name: displayInternalInformation
+
+  Purpose: The purpose of this function is to display information in the
+  ring buffer rather than actually display this information, the formatted
+  indormation is printed to a string so that the client software can
+  display the information is it sees fit. 
+
+  Calling Sequence: displayInternalInformation(&displayBuffwe)
+
+  Inputs:
+
+    displayBuffer - A pointer to a pointer to a display buffer provided
+    by the caller.
+
+  Outputs:
+
+    None.
+
+**************************************************************************/
+void CircularBuffer::displayInternalInformation(char **displayBufferPtrPtr)
+{
+  char *p;;
+  int n;
+
+  // Reference caller's display buffer.
+  p = *displayBufferPtrPtr;
+
+  n =sprintf(p,"Buffer Size            : %u\n",bufferSizeInBytes);
+  p += n;
+
+  n =sprintf(p,"Available Space        : %u\n",availableSpace);
+  p += n;
+
+  n =sprintf(p,"Bytes Stored           : %u\n",bytesStored);
+  p += n;
+
+  n =sprintf(p,"Writer Index           : %u\n",writerIndex);
+  p += n;
+
+  n =sprintf(p,"Reader Index           : %u\n",readerIndex);
+  p += n;
+
+  n =sprintf(p,"Bytes Discarded        : %u\n",bytesDiscarded);
+  p += n;
+  n =sprintf(p,"Bytes Added            : %u\n",bytesAdded);
+  p += n;
+
+  // Terminate string.
+  *p = 0;
+
+  return;
+
+} // agc_displayInternalInformation
+

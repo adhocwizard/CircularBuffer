@@ -4,6 +4,7 @@
 
 uint8_t readBuffer[65536];
 uint8_t writeBuffer[65536];
+char displayBuffer[65536];
 
 /*************************************************************************
 
@@ -27,11 +28,13 @@ int main(int argc, char **argv)
 {
   uint32_t i;
   uint8_t *readBufferPtr;
+  char *displayBufferPtr;
   CircularBuffer *circlePtr;
 
   circlePtr = new CircularBuffer(8000);
 
   readBufferPtr = readBuffer;
+  displayBufferPtr = displayBuffer;
 
   for (i = 0; i < 8192; i++)
   {
