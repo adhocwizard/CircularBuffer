@@ -49,6 +49,8 @@ CircularBuffer::CircularBuffer(uint32_t bufferSizeInBytes)
   bytesStored = 0;
  
   // Initial values.
+  bytesWritten = 0;
+  bytesRead = 0;
   bytesDiscarded = 0;
   bytesAdded = 0;
  
@@ -157,6 +159,7 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
   writerIndex = (writerIndex + byteCount) % bufferSizeInBytes;
   availableSpace -= byteCount;
   bytesStored += byteCount;
+  bytesWritten += byteCount;
 
   // Release the lock.
   pthread_mutex_unlock(&lock);
@@ -252,6 +255,7 @@ uint32_t CircularBuffer::readData(
   readerIndex = (readerIndex + byteCount) % bufferSizeInBytes;
   availableSpace += byteCount;
   bytesStored -= byteCount;
+  bytesRead += byteCount;
 
   // Release the lock.
   pthread_mutex_unlock(&lock);
@@ -304,9 +308,16 @@ void CircularBuffer::displayInternalInformation(char **displayBufferPtrPtr)
   n =sprintf(p,"Reader Index           : %u\n",readerIndex);
   p += n;
 
-  n =sprintf(p,"Bytes Discarded        : %u\n",bytesDiscarded);
+  n = sprintf(p,"Bytes Written          : %u\n",bytesWritten);
   p += n;
-  n =sprintf(p,"Bytes Added            : %u\n",bytesAdded);
+
+  n = sprintf(p,"Bytes Read             : %u\n",bytesRead);
+  p += n;
+
+  n = sprintf(p,"Bytes Discarded        : %u\n",bytesDiscarded);
+  p += n;
+
+  n = sprintf(p,"Bytes Added            : %u\n",bytesAdded);
   p += n;
 
   // Terminate string.

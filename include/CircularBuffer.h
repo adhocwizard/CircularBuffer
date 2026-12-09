@@ -50,6 +50,8 @@ class CircularBuffer
   uint8_t *bufferPtr;
 
   // Statistics.
+  uint32_t bytesWritten;
+  uint32_t bytesRead;
   uint32_t bytesDiscarded;
   uint32_t bytesAdded;
 
