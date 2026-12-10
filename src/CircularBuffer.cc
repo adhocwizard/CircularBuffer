@@ -152,7 +152,7 @@ uint32_t CircularBuffer::writeData(uint8_t *bufferPtr,uint32_t byteCount)
     memcpy(this->bufferPtr+writerIndex,bufferPtr,bytesToTop);
 
     // Copy the remaining portion at the beginning.
-    memcpy(this->bufferPtr,bufferPtr+writerIndex,remainingBytes);
+    memcpy(this->bufferPtr,bufferPtr+bytesToTop,remainingBytes);
   } // else`
 
   // Update.
@@ -242,7 +242,7 @@ uint32_t CircularBuffer::readData(
     memcpy(*bufferPtrPtr,this->bufferPtr+readerIndex,bytesToTop);
 
     // Copy the remaining portion at the beginning.
-    memcpy(*bufferPtrPtr+readerIndex,this->bufferPtr,remainingBytes);
+    memcpy(*bufferPtrPtr+bytesToTop,this->bufferPtr,remainingBytes);
   } // else`
 
   if (bytesToAdd > 0)
