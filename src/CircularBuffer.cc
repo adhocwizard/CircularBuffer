@@ -293,6 +293,15 @@ void CircularBuffer::displayInternalInformation(char **displayBufferPtrPtr)
   // Reference caller's display buffer.
   p = *displayBufferPtrPtr;
 
+  n = sprintf(p,"\n--------------------------------------------\n");
+  p += n;
+
+  n = sprintf(p,"Circular Buffer Internal Information\n");
+  p += n;
+
+  n = sprintf(p,"--------------------------------------------\n");
+  p += n;
+
   n =sprintf(p,"Buffer Size            : %u\n",bufferSizeInBytes);
   p += n;
 
@@ -325,5 +334,5 @@ void CircularBuffer::displayInternalInformation(char **displayBufferPtrPtr)
 
   return;
 
-} // agc_displayInternalInformation
+} // displayInternalInformation
 
