@@ -16,12 +16,19 @@
 
     bufferSizeInBytes - The size of the buffer.
 
+    lockWriter - If true the writer function is to be locked.
+
+    lockReader - If true the reader function is to be locked.
+
   Outputs:
   
     None.
   
 *************************************************************************/
-CircularBuffer::CircularBuffer(uint32_t bufferSizeInBytes)
+CircularBuffer::CircularBuffer(
+  uint32_t bufferSizeInBytes,
+  bool lockWriter,
+  bool lockReader)
 {
 
   if ((bufferSizeInBytes % 2) != 0)
@@ -41,6 +48,9 @@ CircularBuffer::CircularBuffer(uint32_t bufferSizeInBytes)
 
   // Allocate storage.
   bufferPtr = new uint8_t [bufferSizeInBytes];
+
+  this->lockWriter = lockWriter;
+  this->lockReader = lockReader;
 
   // Set to an empty state.
   writerIndex = 0;
@@ -99,7 +109,7 @@ CircularBuffer::~CircularBuffer(void)
   Purpose: The purpose of this function is to write the number of
   specified bytes to the circular buffer.
     
-  Calling Sequence: count = writeData(bufferPtr,byteCount,lockIt)
+  Calling Sequence: count = writeData(bufferPtr,byteCount)
   
   Inputs:
 
@@ -107,11 +117,6 @@ CircularBuffer::~CircularBuffer(void)
     
     byteCount - The number of bytes to write.
 
-    lockIt - A flag that indicates whether or not the function needs to
-    be wrapped by a mutex. A value of true indicates that the function
-    needs to be locked, and a value of false indicates that the function
-    does not need to be locked.
-      
   Outputs:
 
     count - The number of bytes written.
@@ -119,13 +124,12 @@ CircularBuffer::~CircularBuffer(void)
 *************************************************************************/
 uint32_t CircularBuffer::writeData(
   uint8_t *bufferPtr,
-  uint32_t byteCount,
-  bool lockIt)
+  uint32_t byteCount)
 {
   uint32_t bytesToTop;
   uint32_t remainingBytes;
 
-  if (lockIt)
+  if (lockWriter)
   {
     // Acquire the lock.
     pthread_mutex_lock(&lock);
@@ -172,7 +176,7 @@ uint32_t CircularBuffer::writeData(
   bytesStored += byteCount;
   bytesWritten += byteCount;
 
-  if (lockIt)
+  if (lockWriter)
   {
     // Release the lock.
     pthread_mutex_unlock(&lock);
@@ -189,7 +193,7 @@ uint32_t CircularBuffer::writeData(
   Purpose: The purpose of this function is to read the number of
   specified bytes from the circular buffer.
     
-  Calling Sequence: count = readData(bufferPtrPtr,byteCount,fillByte,lockIt)
+  Calling Sequence: count = readData(bufferPtrPtr,byteCount,fillByte)
   
   Inputs:
 
@@ -201,11 +205,6 @@ uint32_t CircularBuffer::writeData(
     buffer, if the byteCount is greater than the bytes written into the
     circular buffer.
       
-    lockIt - A flag that indicates whether or not the function needs to
-    be wrapped by a mutex. A value of true indicates that the function
-    needs to be locked, and a value of false indicates that the function
-    does not need to be locked.
-      
   Outputs:
 
     count - The number of bytes read.
@@ -214,14 +213,13 @@ uint32_t CircularBuffer::writeData(
 uint32_t CircularBuffer::readData(
   uint8_t **bufferPtrPtr,
   uint32_t byteCount,
-  uint8_t fillByte,
-  bool lockIt)
+  uint8_t fillByte)
 {
   uint32_t bytesToTop;
   uint32_t remainingBytes;
   uint32_t bytesToAdd;
 
-  if (lockIt)
+  if (lockReader)
   {
     // Acquire the lock.
     pthread_mutex_lock(&lock);
@@ -280,7 +278,7 @@ uint32_t CircularBuffer::readData(
   bytesStored -= byteCount;
   bytesRead += byteCount;
 
-  if (lockIt)
+  if (lockReader)
   {
     // Release the lock.
     pthread_mutex_unlock(&lock);
@@ -353,6 +351,12 @@ void CircularBuffer::displayInternalInformation(char **displayBufferPtrPtr)
   p += n;
 
   n = sprintf(p,"Bytes Added            : %u\n",bytesAdded);
+  p += n;
+
+  n = sprintf(p,"Lock Writer            : %d\n",lockWriter);
+  p += n;
+
+  n = sprintf(p,"LockReader             : %d\n",lockReader);
   p += n;
 
   // Terminate string.

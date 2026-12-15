@@ -31,7 +31,7 @@ int main(int argc, char **argv)
   char *displayBufferPtr;
   CircularBuffer *circlePtr;
 
-  circlePtr = new CircularBuffer(8000);
+  circlePtr = new CircularBuffer(8000,true,true);
 
   readBufferPtr = readBuffer;
   displayBufferPtr = displayBuffer;
@@ -41,8 +41,11 @@ int main(int argc, char **argv)
     writeBuffer[i] = i;
   } // for
 
-  circlePtr->writeData(writeBuffer,5,true);
-  circlePtr->readData(&readBufferPtr,64,true,0);
+  circlePtr->writeData(writeBuffer,5);
+  circlePtr->readData(&readBufferPtr,64,0);
+
+  circlePtr->displayInternalInformation(&displayBufferPtr);
+  printf("%s",displayBuffer);
 
   while (true)
   {

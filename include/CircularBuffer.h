@@ -23,13 +23,13 @@ class CircularBuffer
 {
   public:
 
-  CircularBuffer(uint32_t bufferSizeInBytes);
+  CircularBuffer(uint32_t bufferSizeInBytes,bool lockWriter,bool lockReader);
   ~CircularBuffer(void);
 
-  uint32_t writeData(uint8_t *bufferPtr,uint32_t byteCount,bool lockIt);
+  uint32_t writeData(uint8_t *bufferPtr,uint32_t byteCount);
 
   uint32_t readData(uint8_t **bufferPtrPtr,uint32_t byteCount,
-                    uint8_t fillByte,bool lockIt);
+                    uint8_t fillByte);
 
   void displayInternalInformation(char **displayBufferPtrPtr);
 
@@ -42,6 +42,8 @@ class CircularBuffer
   //_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
   // Attributes.
   //_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+  bool lockWriter;
+  bool lockReader;
   uint32_t bufferSizeInBytes;
   uint32_t availableSpace;
   uint32_t bytesStored;
